@@ -1,5 +1,7 @@
 # 2027, a New Year ride from ArcGX
 
+![Bose on the ArcGX arrow in front of a night city, 2027 in light above him](assets/share.jpg)
+
 A small game for the phone browser. Bose rides an arrow through a glowing night city. You slide left and right and catch 12 wishes, one for each month. At the end the camera rises and you see that the road you rode has written 2027. Then come the fireworks and a wish that you can send on with a name.
 
 ## Play
