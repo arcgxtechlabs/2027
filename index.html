@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ride into 2027 with ArcGX</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=overlays-content">
+<meta name="description" content="A short New Year ride from ArcGX. Slide left and right, catch 12 wishes, one for each month, and see what your road has written.">
+<meta name="theme-color" content="#03121e">
+<meta property="og:title" content="A New Year ride for you">
+<meta property="og:description" content="12 months, 12 wishes, one road. Slide left and right and see what your road writes.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://arcgxtechlabs.github.io/2027/">
+<meta property="og:image" content="https://arcgxtechlabs.github.io/2027/assets/share.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/outfit.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="stage">
+  <canvas id="view" aria-label="Bose rides an arrow through a night city. Slide left or right to steer."></canvas>
+  <div id="shade" aria-hidden="true"></div>
+
+  <header id="top" class="glass" hidden>
+    <span class="tile" id="navIcon"></span>
+    <span class="nav"><b id="navA">Get ready</b><small id="navB">Slide left and right</small></span>
+    <span class="nav end"><small id="navM">January</small><i id="bars"></i></span>
+  </header>
+  <button id="sound" class="glass round" type="button" aria-label="Sound on" aria-pressed="true"></button>
+
+  <section id="home" class="glass">
+    <p id="hello" hidden></p>
+    <div class="row"><h1>2027</h1><button id="start" type="button" class="cta" disabled><span id="startT">Loading</span></button></div>
+    <p class="sub" id="homeSub">12 months, 12 wishes, one road</p>
+    <div id="load" role="progressbar" aria-label="Loading"><i></i></div>
+  </section>
+  <img id="mark" src="assets/logo.svg" alt="ArcGX" width="54" height="76">
+
+  <div id="hint" hidden><svg viewBox="0 0 120 60" width="150" height="75" aria-hidden="true"><path d="M26 30H8m6-7-7 7 7 7M94 30h18m-6-7 7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="60" cy="30" r="13" fill="currentColor"/></svg><p>Slide to steer</p></div>
+  <div id="pop" aria-live="polite"></div>
+
+  <section id="wish" hidden>
+    <h2 id="wishA">Happy New Year</h2>
+    <p id="wishB"></p>
+    <p id="wishC"></p>
+  </section>
+  <section id="end" class="glass" hidden>
+    <button id="send" type="button" class="cta wide">Send this ride to someone</button>
+    <div class="row two"><button id="again" type="button" class="ghost">Ride again</button><a class="ghost" href="https://www.arcgx.in" target="_blank" rel="noopener">www.arcgx.in</a></div>
+  </section>
+
+  <dialog id="sheet" class="glass" aria-labelledby="sheetT">
+    <form method="dialog"><h3 id="sheetT">Send this ride</h3><button class="x" value="close" aria-label="Close"></button></form>
+    <label>Who is it for<input id="to" maxlength="24" autocomplete="off" placeholder="Their name"></label>
+    <label>From<input id="from" maxlength="24" autocomplete="name" placeholder="Your name"></label>
+    <a id="wa" class="cta wide" target="_blank" rel="noopener" href="https://wa.me/">Send on WhatsApp</a>
+    <div class="row two"><button id="copy" type="button" class="ghost">Copy link</button><button id="more" type="button" class="ghost">More apps</button></div>
+  </dialog>
+</main>
+<noscript>This ride needs JavaScript. Happy New Year from ArcGX.</noscript>
+<script type="module" src="app.js"></script>
+</body>
+</html>

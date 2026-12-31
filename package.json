@@ -1,0 +1,13 @@
+{
+  "name": "arcgx-new-year-2027",
+  "private": true,
+  "description": "A small New Year ride from ArcGX for the phone browser",
+  "scripts": {
+    "build": "esbuild src/main.js --bundle --minify --format=esm --target=es2020,safari15 --legal-comments=eof --outfile=app.js",
+    "dev": "esbuild src/main.js --bundle --format=esm --legal-comments=eof --outfile=app.js --servedir=. --serve=8027"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "three": "0.188.0"
+  }
+}
