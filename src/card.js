@@ -10,7 +10,7 @@ export function draw(form, { to, from, text, link }) {
   const ink = '#04283b', put = (t, y, col = ink) => { x.save(); x.shadowColor = 'rgba(255,255,255,.75)'; x.shadowBlur = 26; x.fillStyle = col; x.fillText(t, w / 2, y); x.shadowBlur = 8; x.fillText(t, w / 2, y); x.restore(); };
   let y = tall ? 652 : 396; const k = tall ? 1 : .84; if (!to) y += 40 * k;
   let s = fit(x, 'Happy New Year', 740, 118 * k, w * .88); put('Happy New Year', y); if (to) { s = fit(x, to, 700, 86 * k, w * .84); y += s * 1.12; put(to, y, '#c22a1f'); }
-  x.font = F(560, 47 * k); const L = wrap(x, text, w * .80); y += 74 * k; for (const l of L) { put(l, y); y += 57 * k; } x.font = F(620, 41 * k); y += 8 * k; put(from ? 'From ' + from : 'From all of us at ArcGX', y, '#0a5f7a');
+  x.font = F(560, 47 * k); const L = wrap(x, text, w * .80); y += 74 * k; for (const l of L) { put(l, y); y += 57 * k; } fit(x, from, 620, 41 * k, w * .88, 26); y += 8 * k; put(from, y, '#0a5f7a');
   // foot: the maker and the address of the ride
   const g = x.createLinearGradient(0, h * .84, 0, h); g.addColorStop(0, 'rgba(3,22,34,0)'); g.addColorStop(1, 'rgba(3,22,34,.78)'); x.fillStyle = g; x.fillRect(0, h * .84, w, h * .16); const lh = (tall ? 132 : 104), lw = lh * 4764 / 6673, by = h - (tall ? 96 : 62); if (logo.complete && logo.naturalWidth) x.drawImage(logo, 70, by - lh + 14, lw, lh);
   x.textAlign = 'left'; x.fillStyle = '#fff'; x.font = F(700, 44 * k); x.fillText('ArcGX TechLabs', 70 + lw + 34, by - 40 * k); x.fillStyle = '#c9f3ff'; x.font = F(540, 34 * k); x.fillText(link, 70 + lw + 34, by + 8 * k); return c;

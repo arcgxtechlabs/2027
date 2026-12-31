@@ -24,6 +24,8 @@ export const playing = () => !!(src || end), sides = () => (src && sun ? [src.g.
 export function stop(f = .4) { kill(src, f); kill(sun, f); kill(end, f); src = sun = end = null; }
 export function sound(v) { on = v; if (out) out.gain.setTargetAtTime(v ? 1 : 0, C.currentTime, .03); }
 export const isOn = () => on;
+/** some phones open the speaker only with the next touch */
+export const wake = () => { if (C && C.state === 'suspended' && !document.hidden) C.resume().catch(() => {}); };
 export const pause = (p) => { if (C) p ? C.suspend() : C.resume(); };
 let talk = null; export function say(k, vol = 1) { const v = VOICE[k]; if (!C || !buf.voice || !v || C.state !== 'running') return 0; const s = C.createBufferSource(), g = C.createGain(), t = C.currentTime; s.buffer = buf.voice; g.gain.value = vol; s.connect(g).connect(out); s.start(t, v[0], v[1]); talk = VOICE.env && VOICE.env[k] ? [VOICE.env[k], t] : null; duck.gain.cancelScheduledValues(t); duck.gain.setTargetAtTime(.74, t, .04); duck.gain.setTargetAtTime(1, t + v[1] - .45, .2); return v[1]; }
 /** how far his mouth is open for the words that play now */

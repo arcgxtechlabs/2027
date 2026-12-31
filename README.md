@@ -16,6 +16,15 @@ A small game for the phone browser. Bose rides an arrow through a city, and one 
 
 After three crashes, or with the button "To the wish", the ride goes into the first morning of 2027. On a computer use the arrow keys and the space bar, or the mouse.
 
+## Names
+
+The first screen asks for the name of the player. The first sign over the street says good morning to him, and the wish at the end is for him: "Happy New Year, Priya". Without a name the wish is for everybody.
+
+* Opened with the plain link, the wish comes from ArcGX TechLabs.
+* Opened with a link from a friend, the wish comes from the friend and ArcGX TechLabs, for example "From Suneel and ArcGX TechLabs".
+
+The name stays on the phone. It is only part of a link when the player sends one.
+
 ## Send it with a name
 
 The button "Send your wish" makes the link and a picture for stories, status and posts. You can also write the link by hand:
@@ -24,8 +33,8 @@ The button "Send your wish" makes the link and a picture for stories, status and
 
 | Part | What it does | Values |
 | --- | --- | --- |
-| `to` | name in the wish | text, up to 24 letters |
-| `from` | name of the sender | text, up to 24 letters |
+| `to` | who gets the ride, already written in the name field | text, up to 24 letters |
+| `from` | who sends it, shown at the start and under the wish | text, up to 24 letters |
 | `for` | which wish is shown | `family`, `friends`, `work`, or leave it out |
 | `s` | score to beat | a number |
 
@@ -69,7 +78,7 @@ npm run build
 
 `npm run dev` shows the page at http://localhost:8027 and rebuilds while you work.
 
-After a change also raise the number in `app.js?v=2` and `style.css?v=2` in `index.html`, so phones that opened the page before load the new files at once.
+After a change also raise the number in `app.js?v=3` and `style.css?v=3` in `index.html`, so phones that opened the page before load the new files at once.
 
 Words that are easy to change: the wishes and who they are for are in `src/ui.js` (`KINDS`), the four words at the big numbers are in `src/game.js` (`WISHES`), the texts of the cards are in `index.html`, the signs over the street are in `src/street.js`.
 

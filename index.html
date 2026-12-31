@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Happy New Year 2027 from ArcGX</title>
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=overlays-content">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-visual">
 <meta name="description" content="A New Year ride from ArcGX. Tap to turn night into day, glide through walls of light, collect 2 0 2 7 and ride into the first morning of the year.">
 <meta name="theme-color" content="#03121e">
 <meta property="og:title" content="A New Year ride for you">
@@ -17,7 +17,7 @@
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/outfit.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/bose.glb" as="fetch" crossorigin>
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <main id="stage">
@@ -34,7 +34,8 @@
 
   <section id="home" class="glass">
     <p id="hello" hidden></p>
-    <div class="row"><h1>2027</h1><button id="start" type="button" class="cta" disabled><span id="startT">Loading</span></button></div>
+    <h1 id="ask">What is your name?</h1>
+    <form id="begin" class="row"><input id="me" name="name" maxlength="24" autocomplete="given-name" autocapitalize="words" spellcheck="false" enterkeyhint="go" placeholder="Your name" aria-labelledby="ask"><button id="start" type="submit" class="cta" disabled><span id="startT">Loading</span></button></form>
     <p class="sub" id="homeSub">Slide to steer, tap to turn night into day</p>
     <div id="load" role="progressbar" aria-label="Loading"><i></i></div>
   </section>
@@ -74,6 +75,6 @@
 </main>
 <div id="turn"><svg viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="21" y="8" width="22" height="40" rx="5"/><path d="M52 26a21 21 0 0 1-6 26m0 0v-7m0 7h7"/></svg><p>Please hold your phone upright</p></div>
 <noscript>This ride needs JavaScript. Happy New Year from ArcGX.</noscript>
-<script type="module" src="app.js?v=2"></script>
+<script type="module" src="app.js?v=3"></script>
 </body>
 </html>

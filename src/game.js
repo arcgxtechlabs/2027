@@ -41,7 +41,7 @@ export class Game {
     }
   }
   // each piece puts its things on the street and gives its length in beats
-  glide(B) { const a = this.r() < .5 ? 2.3 : -2.3; this.go(B + 1.7, a); this.go(B + 3.7, -a); this.go(B + 5.4, a * .3); this.line(this.n, B, B + 5.3, .4); if (this.first) this.hints.push({ b: B - .3, e: B + 4.2, k: 'slide' }); return 5.5; }
+  glide(B) { const a = this.r() < .5 ? 2.3 : -2.3; this.go(B + 1.7, a); this.go(B + 3.7, -a); this.go(B + 5.4, a * .3); this.line(this.n, B + .95, B + 5.3, .4); if (this.first) this.hints.push({ b: B - .3, e: B + 4.2, k: 'slide' }); return 5.5; }
   learn(B) { const b = B + 4.2; this.wall(this.n, b, 0, HALF3, { safe: true }); this.line(this.n, B, B + 2.1, .4); this.hints.push({ b: B + 1.6, e: b + .1, k: 'tap', want: 1 - this.n }); this.turn(b - 1.1); this.line(this.n, b - .9, b + 1.0, .36); return 5.4; }
   one(B) { const x = this.any(), b = B + 2.3; this.go(b, x); this.wall(this.n, b); this.line(this.n, B, B + .9); this.turn(B + 1.25); this.line(this.n, B + 1.5, B + 3.1); return 3.2; }
   two(B, h) { const g = h < .35 ? 2.5 : h < .7 ? 2 : 1.5, b = B + 2.2, c = b + g; this.go(b, this.any()); this.go(c, this.any()); this.wall(this.n, b); this.wall(1 - this.n, c); this.line(this.n, B, B + .8); this.turn(b - .95); this.line(this.n, b - .7, c - 1.1); this.turn(c - .8); this.line(this.n, c - .55, c + .7); return 2.2 + g + .8; }
