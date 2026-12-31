@@ -1,6 +1,6 @@
 // music and voice come from two small files, the short sounds are made live
 let C = null, out = null, mus = null, fxg = null, buf = {}, src = null, sun = null, end = null, mood_ = 0, t0 = 0, t1 = 0, on = true, duck = null;
-const url = { music: 'assets/music.mp3', day: 'assets/day.mp3', voice: 'assets/voice.mp3' }; let raw = {};
+const url = { music: 'assets/music.mp3?v=2', day: 'assets/day.mp3?v=2', voice: 'assets/voice.mp3' }; let raw = {};
 export const PRE = 5 / 3;                                              // one bar before he starts to move
 const RUN = [PRE + .25, PRE + .25 + 80 / 3], RISE = 29, DROP = RISE + 5 * 60 / 144 + 4 * 30 / 144, CALM = [DROP + 40 / 3 + 1.5, DROP + 40 / 3 + 1.5 + 40 / 3];      // places in the music file, in seconds
 export const VOICE = {};                                             // name: [start, length], filled from voice.json

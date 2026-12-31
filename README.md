@@ -69,6 +69,8 @@ npm run build
 
 `npm run dev` shows the page at http://localhost:8027 and rebuilds while you work.
 
+After a change also raise the number in `app.js?v=2` and `style.css?v=2` in `index.html`, so phones that opened the page before load the new files at once.
+
 Words that are easy to change: the wishes and who they are for are in `src/ui.js` (`KINDS`), the four words at the big numbers are in `src/game.js` (`WISHES`), the texts of the cards are in `index.html`, the signs over the street are in `src/street.js`.
 
 ## How it stays smooth on phones
