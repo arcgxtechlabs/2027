@@ -29,8 +29,12 @@ export async function loadRider(url, onProgress) {
   let now = null, back = null; const R = { group, tilt, mixer, B, M, acts, look: [0, 0], head: [0, 0, 0], twist: 0, speak: 0, faceK: 9 }; let hy = 0, hp = 0, hr = 0, tw = 0, ex = 0, ey = 0, blink = 2, bt = -1, tm = 0;
   R.play = (name, fade = .35, speed = 1) => { const a = acts[name]; if (!a || now === a) return; a.reset(); a.setLoop(LoopRepeat, Infinity); a.clampWhenFinished = false; a.timeScale = speed; a.enabled = true; a.setEffectiveWeight(1); if (now) { a.play(); now.crossFadeTo(a, fade, false); } else a.play(); now = a; back = null; };
   R.once = (name, then, fade = .22, speed = 1, out = .35) => { const a = acts[name]; a.reset(); a.setLoop(LoopOnce, 1); a.clampWhenFinished = true; a.timeScale = speed; a.enabled = true; a.setEffectiveWeight(1); a.play(); if (now && now !== a) now.crossFadeTo(a, fade, false); now = a; back = [then, a.getClip().duration / speed - out, out]; };
+  R.busy = () => !!back; R.now = () => (now ? now.getClip().name : '');
   /** face as parts: names without a side set both sides */
   R.face = (o, k = 9) => { want.fill(0); for (const n in o) { if (dict[n] !== undefined) want[dict[n]] = o[n]; else { want[dict[n + '_L']] = o[n]; want[dict[n + '_R']] = o[n]; } } R.faceK = k; };
+  /** stands still in one moment of a movement, for the picture */
+  R.pose = (name, t) => { mixer.stopAllAction(); const a = acts[name]; a.reset(); a.setLoop(LoopRepeat, Infinity); a.setEffectiveWeight(1); a.timeScale = 1; a.play(); now = a; back = null; for (const [b, q] of base) b.quaternion.copy(q); mixer.update(t); for (const [b, q] of base) q.copy(b.quaternion); inf.fill(0); for (const k in dict) inf[dict[k]] = 0; };
+  R.set = (o) => { for (const n in o) for (const k of dict[n] !== undefined ? [n] : [n + '_L', n + '_R']) { inf[dict[k]] = cur[dict[k]] = o[n]; } };
   R.update = (dt) => {
     tm += dt; if (back) { back[1] -= dt; if (back[1] <= 0) { const b = back; back = null; R.play(b[0], b[2]); } }
     for (const [b, q] of base) b.quaternion.copy(q); mixer.update(dt); for (const [b, q] of base) q.copy(b.quaternion);      // the mixer skips values that did not change, so keep the plain pose
@@ -44,7 +48,8 @@ export async function loadRider(url, onProgress) {
   return R;
 }
 /** lights that travel with the camera, so his face is always in good light */
+const C1 = new Color();
 export function studio(scene) {
   const key = new DirectionalLight('#fff0de', 2.7), rl = new DirectionalLight('#35c6ff', 3.4), rr = new DirectionalLight('#ffa262', 2.4), he = new HemisphereLight('#7fb6d8', '#0c7f9c', 1.05); scene.add(key, key.target, rl, rl.target, rr, rr.target, he); const f = new Vector3(), r = new Vector3(), v = new Vector3();
-  return { key, rl, rr, he, rim: rimU.value, follow(cam, p) { f.set(0, 0, -1).applyQuaternion(cam.quaternion); f.y = 0; f.normalize(); r.crossVectors(f, Y); const s = (L, a, b, c) => { L.target.position.copy(p); v.copy(p).addScaledVector(r, a).addScaledVector(Y, b).addScaledVector(f, c); L.position.copy(v); }; s(key, -3.2, 5.2, -4.6); s(rl, 4.6, 3.2, 4.2); s(rr, -4.8, 2.6, 4.0); } };
+  return { key, rl, rr, he, rim: rimU.value, day(u) { key.color.set('#fff0de').lerp(C1.set('#fff3e2'), u); key.intensity = 2.7 - .5 * u; rl.color.set('#35c6ff').lerp(C1.set('#ffc062'), u); rl.intensity = 3.4 + 1.2 * u; rr.color.set('#ffa262').lerp(C1.set('#ffb257'), u); rr.intensity = 2.4 + 1.8 * u; he.color.set('#7fb6d8').lerp(C1.set('#bfe4ff'), u); he.groundColor.set('#0c7f9c').lerp(C1.set('#c99a6a'), u); he.intensity = 1.05 + .75 * u; rimU.value.setRGB(.10 + .62 * u, .55 - .10 * u, .72 - .52 * u); }, follow(cam, p) { f.set(0, 0, -1).applyQuaternion(cam.quaternion); f.y = 0; f.normalize(); r.crossVectors(f, Y); const s = (L, a, b, c) => { L.target.position.copy(p); v.copy(p).addScaledVector(r, a).addScaledVector(Y, b).addScaledVector(f, c); L.position.copy(v); }; s(key, -3.2, 5.2, -4.6); s(rl, 4.6, 3.2, 4.2); s(rr, -4.8, 2.6, 4.0); } };
 }

@@ -2,16 +2,17 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Ride into 2027 with ArcGX</title>
+<title>Happy New Year 2027 from ArcGX</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=overlays-content">
-<meta name="description" content="A short New Year ride from ArcGX. Slide left and right, catch 12 wishes, one for each month, and see what your road has written.">
+<meta name="description" content="A New Year ride from ArcGX. Tap to turn night into day, glide through walls of light, collect 2 0 2 7 and ride into the first morning of the year.">
 <meta name="theme-color" content="#03121e">
 <meta property="og:title" content="A New Year ride for you">
-<meta property="og:description" content="12 months, 12 wishes, one road. Slide left and right and see what your road writes.">
+<meta property="og:description" content="One tap turns night into day. Ride with Bose into the first morning of 2027.">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://arcgxtechlabs.github.io/2027/">
-<meta property="og:image" content="https://arcgxtechlabs.github.io/2027/assets/share.jpg">
+<meta property="og:site_name" content="ArcGX TechLabs">
+<meta property="og:image" content="https://arcgxtechlabs.github.io/2027/assets/preview.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Bose rides an arrow through a street that is half night and half morning, 2027 stands above him">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/outfit.woff2" as="font" type="font/woff2" crossorigin>
@@ -20,25 +21,26 @@
 </head>
 <body>
 <main id="stage">
-  <canvas id="view" aria-label="Bose rides an arrow through a night city. Slide left or right to steer."></canvas>
+  <canvas id="view" aria-label="Bose rides an arrow through a night city. Slide to steer, tap to turn night into day and back."></canvas>
   <div id="shade" aria-hidden="true"></div>
 
   <header id="top" class="glass" hidden>
-    <span class="tile" id="navIcon"></span>
-    <span class="nav"><b id="navA">Get ready</b><small id="navB">Slide left and right</small></span>
-    <span class="nav end"><small id="navM">January</small><i id="bars"></i></span>
+    <span class="col"><span id="year" aria-label="Numbers of the year"><i>2</i><i>0</i><i>2</i><i>7</i></span><span id="lives" aria-label="Lives"></span></span>
+    <span class="col end"><span class="line"><b id="mult">x1</b><b id="score">0</b></span><small><span id="lightsN">0</span> lights</small></span>
   </header>
   <button id="sound" class="glass round" type="button" aria-label="Sound on" aria-pressed="true"></button>
+  <button id="skip" class="glass" type="button">To the wish</button>
+  <div id="power" aria-hidden="true"></div>
 
   <section id="home" class="glass">
     <p id="hello" hidden></p>
     <div class="row"><h1>2027</h1><button id="start" type="button" class="cta" disabled><span id="startT">Loading</span></button></div>
-    <p class="sub" id="homeSub">12 months, 12 wishes, one road</p>
+    <p class="sub" id="homeSub">Slide to steer, tap to turn night into day</p>
     <div id="load" role="progressbar" aria-label="Loading"><i></i></div>
   </section>
   <img id="mark" src="assets/logo.svg" alt="ArcGX" width="54" height="76">
 
-  <div id="hint" hidden><svg viewBox="0 0 120 60" width="150" height="75" aria-hidden="true"><path d="M26 30H8m6-7-7 7 7 7M94 30h18m-6-7 7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="60" cy="30" r="13" fill="currentColor"/></svg><p>Slide to steer</p></div>
+  <div id="hint" hidden><span class="finger"><i></i></span><p id="hintT">Slide to steer</p></div>
   <div id="pop" aria-live="polite"></div>
 
   <section id="wish" hidden>
@@ -47,16 +49,27 @@
     <p id="wishC"></p>
   </section>
   <section id="end" class="glass" hidden>
-    <button id="send" type="button" class="cta wide">Send this ride to someone</button>
-    <div class="row two"><button id="again" type="button" class="ghost">Ride again</button><a class="ghost" href="https://www.arcgx.in" target="_blank" rel="noopener">www.arcgx.in</a></div>
+    <p class="res"><span>Your score <b id="rs">0</b></span><span><span id="rbT">Best</span> <b id="rb">0</b></span></p>
+    <div class="row two go"><button id="send" type="button" class="cta">Send your wish</button><button id="again" type="button" class="ghost">Ride again</button></div>
+    <nav aria-label="ArcGX online"><a href="https://www.arcgx.in" target="_blank" rel="noopener">Website</a><a href="https://www.linkedin.com/company/arcgx/" target="_blank" rel="noopener">LinkedIn</a><a href="https://www.instagram.com/arcgx.in/" target="_blank" rel="noopener">Instagram</a><a href="https://www.youtube.com/@ArcGX-TechLabs" target="_blank" rel="noopener">YouTube</a></nav>
   </section>
 
   <dialog id="sheet" class="glass" aria-labelledby="sheetT">
-    <form method="dialog"><h3 id="sheetT">Send this ride</h3><button class="x" value="close" aria-label="Close"></button></form>
-    <label>Who is it for<input id="to" maxlength="24" autocomplete="off" placeholder="Their name"></label>
-    <label>From<input id="from" maxlength="24" autocomplete="name" placeholder="Your name"></label>
+    <form method="dialog"><h3 id="sheetT">Send your wish</h3><button class="x" value="close" aria-label="Close"></button></form>
+    <div class="make">
+      <img id="shot" class="story" alt="Your wish picture">
+      <div class="fields">
+        <label>Who is it for<input id="to" maxlength="24" autocomplete="off" placeholder="Their name"></label>
+        <label>From<input id="from" maxlength="24" autocomplete="name" placeholder="Your name"></label>
+      </div>
+    </div>
+    <div class="chips" id="kinds" role="radiogroup" aria-label="Kind of wish"><button type="button" role="radio" aria-checked="true" data-k="all">Everyone</button><button type="button" role="radio" aria-checked="false" data-k="family">Family</button><button type="button" role="radio" aria-checked="false" data-k="friends">Friends</button><button type="button" role="radio" aria-checked="false" data-k="work">Work</button></div>
     <a id="wa" class="cta wide" target="_blank" rel="noopener" href="https://wa.me/">Send on WhatsApp</a>
-    <div class="row two"><button id="copy" type="button" class="ghost">Copy link</button><button id="more" type="button" class="ghost">More apps</button></div>
+    <div id="nets"><a class="ghost" data-n="in" target="_blank" rel="noopener" href="https://www.linkedin.com/">LinkedIn</a><a class="ghost" data-n="fb" target="_blank" rel="noopener" href="https://www.facebook.com/">Facebook</a><a class="ghost" data-n="x" target="_blank" rel="noopener" href="https://x.com/">X</a><a class="ghost" data-n="tg" target="_blank" rel="noopener" href="https://t.me/">Telegram</a><a class="ghost" data-n="ml" href="mailto:">Email</a><button id="copy" type="button" class="ghost">Copy link</button></div>
+    <button id="more" type="button" class="ghost">Send with another app</button>
+    <p class="part" id="picT">Making your picture</p>
+    <div class="chips two" id="forms" role="radiogroup" aria-label="Size of the picture"><button type="button" role="radio" aria-checked="true" data-f="story">Story and status</button><button type="button" role="radio" aria-checked="false" data-f="post">Post</button></div>
+    <div class="row two"><button id="sharepic" type="button" class="ghost strong">Share picture</button><button id="savepic" type="button" class="ghost">Save picture</button></div>
   </dialog>
 </main>
 <div id="turn"><svg viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="21" y="8" width="22" height="40" rx="5"/><path d="M52 26a21 21 0 0 1-6 26m0 0v-7m0 7h7"/></svg><p>Please hold your phone upright</p></div>
