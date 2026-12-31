@@ -10,12 +10,12 @@ import * as ui from './ui.js';
 import * as A from './audio.js';
 
 const { T_MONTH, JUMPS, T_LAUNCH, T_HITS, T_FINAL, LANE, LENGTH } = Path, PRE = A.PRE, PI = Math.PI, dbg = new URLSearchParams(location.search).has('debug');
-const stage = ui.$('stage'), canvas = ui.$('view');
+const stage = ui.$('stage'), canvas = ui.$('view'), SOFT = ui.still() ? .25 : 1;      // less shaking for people who asked for less motion
 
 // ---- picture size and quality. The page measures itself and gets lighter when a phone needs it
 const LEVELS = [[2, 1], [1.75, 1], [1.5, 1], [1.3, 1], [1.15, 1], [1, 1], [1, 0], [.8, 0]];
 const mem = navigator.deviceMemory || 8; let level = mem <= 2 ? 4 : mem <= 3 ? 3 : mem <= 4 ? 1 : 0; const points = mem <= 3 ? .55 : mem <= 4 ? .8 : 1;
-let gl, post, W = 0, H = 0, dpr = 1; const scene = new Scene(), cam = new PerspectiveCamera(50, .5, .35, 1500);
+const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent); let gl, post, W = 0, H = 0, dpr = 1; const scene = new Scene(), cam = new PerspectiveCamera(50, .5, .35, 1500);
 function size(force) {
   const w = stage.clientWidth || 390, h = stage.clientHeight || 844, [cap, bl] = LEVELS[level], d = Math.min(cap, Math.max(1, devicePixelRatio || 1) * (cap < 1 ? cap : 1)); if (!force && w === W && h === H && d === dpr && post.bloom === bl) return; W = w; H = h; dpr = d;
   gl.setPixelRatio(d); gl.setSize(w, h, false); post.bloom = bl; post.samples = d >= 1.75 ? 2 : 4; post.size(Math.round(w * d), Math.round(h * d)); cam.aspect = w / h; U.uPx.value = Math.max(.9, h * d / 844);
@@ -26,7 +26,7 @@ const V = () => new Vector3(), p0 = {}, v1 = V(), v2 = V(), v3 = V(), q1 = new Q
 /** any place on the way, also a little before the start and after the end */
 function way(s, o) { const c = clamp(s, 0, LENGTH - .01), d = s - c; Path.at(c, o); if (d) { o.x += Math.cos(o.a) * d; o.z -= Math.sin(o.a) * d; } return o; }
 const P0 = way(0, {}), PE = way(LENGTH, {}), A0 = P0.a;
-const TOP = 670, SIGN = { p: new Vector3(0, 118, -40), k: .335 }, SEAT = new Vector3(0, 7.05, 203.2), END = { p: new Vector3(0, 8.4, 210.6), pitch: .10, f: 56 };
+const TOP = 670, SIGN = { p: new Vector3(0, 118, -40), k: .335 }, SEAT = new Vector3(0, 7.2, 202.9), END = { p: new Vector3(0, 8.4, 210.6), pitch: .10, f: 56 };
 
 // ---- state
 const st = { mode: 'load', T: -PRE, x: 0, tx: 0, vx: 0, got: 0, wish: 0, dot: 0, block: 0, clip: '', shake: 0, kick: 0, hop: 0, ca: 0, home: 0, end: 0, flags: {}, fw: 0, slow: 0 };
@@ -48,7 +48,7 @@ function camRide(o, T) {
   } return o;
 }
 const jw = { i: 0, w: 0 }; function air(T) { jw.w = 0; for (let i = 0; i < 3; i++) { const a = JUMPS[i][0]; if (T > a - .1 && T < a + 2.75) { jw.i = i; jw.w = ss(a - .1, a + .85, T) * (1 - ss(a + 1.35, a + 2.75, T)); } } return jw; }
-const cL = { p: V() }; function camTop(o, T) { const u = clamp((T - T_LAUNCH) / 4.4), k = u * u * (3 - 2 * u), h = k ** 1.22 * TOP; o.p.set(lerp(cL.p.x, 0, k), cL.p.y + h, lerp(cL.p.z, .01, k)); o.y = angTo(cL.y, 0, ease(clamp(u * 1.2 - .06))); o.x = lerp(cL.x, -PI / 2, ss(0, .42, u)); o.f = lerp(cL.f, 64, u); o.r = 0; return o; }
+const cL = { p: V(), v: 0 }; function camTop(o, T) { const u = clamp((T - T_LAUNCH) / 4.4), k = u * u * (3 - 2 * u); const dr = cL.v * (1 - Math.exp(-2.6 * (T - T_LAUNCH))) / 2.6; o.p.set(lerp(cL.p.x - Math.sin(cL.y) * dr, 0, k), lerp(cL.p.y, TOP, k ** 1.22), lerp(cL.p.z - Math.cos(cL.y) * dr, .01, k)); o.y = angTo(cL.y, 0, ease(clamp(u * 1.2 - .06))); o.x = lerp(cL.x, -PI / 2, ss(0, .42, u)); o.f = lerp(cL.f, 64, u); o.r = 0; return o; }
 function camEnd(o, T) { const t = T - T_FINAL, u = ease(t / 2.7), sw = ss(2.5, 7, t); o.p.set(Math.sin(t * .16) * 1.5 * sw, lerp(TOP, END.p.y + .25 * Math.sin(t * .3) * sw, 1 - (1 - u) ** 1.35), lerp(0, END.p.z, u ** 1.2)); o.x = lerp(-PI / 2, END.pitch, ease(clamp(t / 2.7 * 1.02))); o.y = Math.sin(t * .16) * .012 * sw; o.f = lerp(64, END.f, u); o.r = 0; return o; }
 const mix = (o, a, b, u) => { o.p.lerpVectors(a.p, b.p, u); o.y = angTo(a.y, b.y, u); o.x = lerp(a.x, b.x, u); o.f = lerp(a.f, b.f, u); o.r = lerp(a.r, b.r, u); return o; };
 
@@ -62,7 +62,7 @@ function events(T0, T) {
   while (st.dot < road.dots.length && s >= road.dots[st.dot].s - .5) { const d = road.dots[st.dot++]; if (Math.abs(st.x - d.x) < 1.15) { road.dotHit.array[d.k] = U.uTime.value; road.dotHit.needsUpdate = true; st.run = (st.run || 0) + 1; A.fx.dot(st.run); } else st.run = 0; }
   while (st.block < road.blocks.length && s >= road.blocks[st.block].s - .9) { const b = road.blocks[st.block++]; if (Math.abs(st.x - b.x) < 1.42) { b.hit = U.uTime.value; b.side = st.x > b.x ? -1 : 1; st.shake = 1; A.fx.crash(); A.say(st.hits++ ? 'whoa' : 'closed', .95); v1.copy(b.p); v1.y += .8; bs.at(v1, CORAL, 3.6); R.once('whoa', 'ride', .1, 1.15, .3); st.ouch = .8; ui.pop('Road closed', true); ui.nav.closed(); st.note = T + .9; } }
   if (T > 0 && T < T_LAUNCH) { const j = Path.jumpAt(T); if (j >= 0) { ui.nav.jump(j); } else if (T > (st.note || 0) && st.wish < 12) { const i = st.wish; ui.nav.next(i, LANES[i]); } }
-  JUMPS.forEach(([a, b], i) => { if (T >= a && T0 < a) { R.play('air', .22); A.say(['woohoo', 'whoa3', 'view'][i]); st.kick = 1; } if (T >= b && T0 < b) { R.play('tuck', .12); setClip = T + .55; st.shake = .7; rg.at(rp.x, .15, rp.z, CY, 34); st.kick = .8; } });
+  JUMPS.forEach(([a, b], i) => { if (T >= a && T0 < a) { R.play('air', .22); A.say(['woohoo', 'whoa3', 'view'][i]); st.kick = 1; } if (T >= b && T0 < b) { R.play('tuck', .12); setClip = T + .55; st.shake = .7; rg.at(rp.x, .15, rp.z, '#0b7f94', 34); st.kick = .8; } });
   if (setClip && T >= setClip) { setClip = 0; R.play('ride', .4); }
 }
 let setClip = 0, sk = 1;
@@ -97,7 +97,7 @@ const WX = [0, 0, 0, 1, 1, 2, 2, 2, 3, 3, 4, 4];
 
 // ---- one step of time
 function step(dt) {
-  U.uTime.value += dt; const time = U.uTime.value; st.kick = damp(st.kick, 0, 4, dt); st.shake = damp(st.shake, 0, 4.500, dt); st.joy = Math.max(0, (st.joy || 0) - dt); st.ouch = Math.max(0, (st.ouch || 0) - dt);
+  U.uTime.value += dt; const time = U.uTime.value; st.kick = damp(Math.min(st.kick, SOFT * 1.6), 0, 4, dt); st.shake = damp(Math.min(st.shake, SOFT), 0, 4.5, dt); st.joy = Math.max(0, (st.joy || 0) - dt); st.ouch = Math.max(0, (st.ouch || 0) - dt);
   if (st.mode === 'load' || st.mode === 'home') {
     st.home += dt; U.uBeat.value = .4 + .3 * Math.sin(time * 2); U.uFocus.value.set(P0.x, 0, P0.z); U.uR.value = 3 + 2 * Math.sin(time * .6); U.uS.value = -9; camHome(cp); rp.set(P0.x, .26 + .05 * Math.sin(time * 1.6), P0.z); R.group.position.copy(rp); e1.set(.02 * Math.sin(time * 1.1), A0 + PI / 2, .025 * Math.sin(time * .9), 'YXZ'); R.group.quaternion.setFromEuler(e1);
     st.idle = (st.idle ?? 1.6) - dt; if (st.idle < 0) { st.idle = 7.5; const n = st.in = (st.in || 0) + 1; R.once(['wave', 'thumb', 'wave', 'cheer'][n % 4], 'idle', .3); } R.head[0] = (.30 + .26 * Math.sin(st.home * .33)) * .8; R.head[1] = -.05; R.face({ smile_big: .62, happy: .04, brow_up: .10 }); sl.material.uniforms.uV.value = 0; tr.visible = false; R.group.visible = true;
@@ -110,7 +110,7 @@ function step(dt) {
       const sp = Path.speed(clamp(T, .02, 35.9)), j = Path.jumpAt(T) >= 0; sl.material.uniforms.uV.value = damp(sl.material.uniforms.uV.value, clamp((sp - 24) / 34) * (T > 0 ? 1 : 0) * (air(T).w > .05 ? .25 : 1), 5, dt); sl.material.uniforms.uZ.value += sp * dt * .9; U.uRide.value = 1; R.head[1] = 0; tr.visible = T > .3; v1.set(0, -.09, -.85).applyQuaternion(R.group.quaternion).add(rp); v2.set(1, 0, 0).applyQuaternion(R.group.quaternion); tr.push(v1.x, v1.y, v1.z, v2.x, v2.z, dt); tr.material.uniforms.uA.value = 1;
       R.head[0] = j ? 0 : clamp(-st.vx * .05, -.4, .4) - .10; R.twist = clamp(-st.vx * .02, -.25, .25); R.face(st.ouch > 0 ? { eye_wide: .9, brow_up: .8, mouth_O: .8 } : j ? { laugh: .85, happy: .6, brow_up: .5 } : st.joy > 0 ? { grin: .8, happy: .8 } : { smile_big: .5, squint: .15 });
     } else if (T < T_FINAL) {                                          // up into the sky, the road goes dark, then the year lights up
-      if (once('launch')) { camRide(cL, T_LAUNCH); R.play('fly', .4); ui.nav.end(); ui.phase('fly'); st.kick = 1.2; rg.at(rp.x, .2, rp.z, CORAL, 40); e1.set(cL.x, cL.y, 0, 'YXZ'); st.lc = rp.clone().sub(cL.p).applyQuaternion(q1.setFromEuler(e1).invert()); st.lq = R.group.quaternion.clone(); }
+      if (once('launch')) { camRide(cL, T_LAUNCH); cL.v = Path.speed(T_LAUNCH - .1); R.play('fly', .4); ui.nav.end(); ui.phase('fly'); st.kick = 1.2; rg.at(rp.x, .2, rp.z, CORAL, 40); e1.set(cL.x, cL.y, 0, 'YXZ'); st.lc = rp.clone().sub(cL.p).applyQuaternion(q1.setFromEuler(e1).invert()); st.lq = R.group.quaternion.clone(); }
       camTop(cp, T); U.uFocus.value.set(0, 0, 0); U.uR.value = 520; U.uFogD.value = lerp(.0085, .0006, ss(36, 39.5, T)); U.uRide.value = 1 - ss(37.2, 39.4, T); U.uDim.value = 1 - .8 * ss(38, 40.5, T); U.uS.value = LENGTH + 2; sl.material.uniforms.uV.value = ss(36, 36.6, T) * (1 - ss(37.5, 39, T)) * .6; sl.material.uniforms.uZ.value += 60 * dt; tr.material.uniforms.uA.value = 1 - ss(36, 37, T);
       cam.position.copy(cp.p); e1.set(cp.x, cp.y, 0, 'YXZ'); q1.setFromEuler(e1); const u = ss(36, 37.6, T), o = ss(38.7, 39.9, T); rider(T_LAUNCH, dt); v1.set(.15 * Math.sin(T * 2), -.95 + 9 * o * o, -9.6 + 5.5 * o); v2.lerpVectors(st.lc, v1, u).applyQuaternion(q1).add(cp.p); rp.copy(v2); e1.set(cp.x * .92 + .35 * (1 - u), cp.y + PI, 0, 'YXZ'); q2.setFromEuler(new Euler(-(cp.x) * .80, cp.y + PI, .12 * Math.sin(T * 2.2), 'YXZ')); R.group.quaternion.copy(st.lq).slerp(q2, u); R.group.position.copy(rp); R.group.visible = o < .98; R.face({ laugh: .8, happy: .7 }); R.head[0] = 0; R.twist = 0;
       if (T > 40.4 && once('there')) { A.say('arrived'); ui.nav.there(); } T_HITS.forEach((h, i) => { if (T >= h && T0 < h) { const a = Path.roads[i], q = Path.at((a.s0 + a.s1) / 2, {}); rg.at(-129 + i * 86, .3, 0, i === 3 ? CORAL : CY, 150); st.shake = .9; st.kick = 1.3; } }); const L = U.uLit.value, l = (h) => (T < h ? 0 : 1 + 1.3 * Math.exp(-(T - h) * 5)); L.set(l(T_HITS[0]), l(T_HITS[1]), l(T_HITS[2]), l(T_HITS[3])); U.uGnd.value = 1;
@@ -128,7 +128,7 @@ function step(dt) {
   R.update(dt); lights.follow(cam, rp); const g = post.u; g.uTime.value = time; g.uCA.value = .34 + 2.3 * st.kick; g.uBlur.value = clamp(st.kick * .5 + (st.mode === 'ride' && st.T < 36 ? sl.material.uniforms.uV.value * .55 : 0) + (st.mode === 'ride' && st.T > 36 && st.T < 40 ? .5 * (1 - ss(38, 40, st.T)) : 0)); g.uBloom.value = .82 + .16 * U.uBeat.value + .25 * st.kick;
 }
 /** the swing from his face to his back goes round him, not through him */
-function arcCam(a, b, u) { const cx = P0.x, cz = P0.z, aa = Math.atan2(-(a.p.z - cz), a.p.x - cx), ab = Math.atan2(-(b.p.z - cz), b.p.x - cx); let d = ab - aa; while (d > 0) d -= 2 * PI; while (d < -2 * PI) d += 2 * PI; const an = aa + d * u, ra = Math.hypot(a.p.x - cx, a.p.z - cz), rb = Math.hypot(b.p.x - cx, b.p.z - cz), r = lerp(ra, rb, u) + 1.2 * Math.sin(u * PI), y = lerp(a.p.y, b.p.y, u); way(9, cs); const k = ss(.70, 1, u); look(cp, cx + Math.cos(an) * r, y, cz - Math.sin(an) * r, lerp(cx, cs.x, k), lerp(.7, 1.15, u), lerp(cz, cs.z, k), lerp(a.f, b.f, u), .10 * Math.sin(u * PI)); { const w = ss(.80, 1, u); cp.p.lerp(b.p, w); cp.y = angTo(cp.y, b.y, w); cp.x = lerp(cp.x, b.x, w); } }
+function arcCam(a, b, u) { const cx = P0.x, cz = P0.z, aa = Math.atan2(-(a.p.z - cz), a.p.x - cx), ab = Math.atan2(-(b.p.z - cz), b.p.x - cx); let d = ab - aa; while (d > 0) d -= 2 * PI; while (d < -2 * PI) d += 2 * PI; const an = aa + d * u, ra = Math.hypot(a.p.x - cx, a.p.z - cz), rb = Math.hypot(b.p.x - cx, b.p.z - cz), r = lerp(ra, rb, u) + 1.2 * Math.sin(u * PI), y = lerp(a.p.y, b.p.y, u); const px = cx + Math.cos(an) * r, pz = cz - Math.sin(an) * r, w = ss(.25, 1, u), oy = angTo(0, b.y - Math.atan2(-(cx - b.p.x), -(cz - b.p.z)), 1), ox = b.x - Math.atan2(.92 - b.p.y, rb); look(cp, px, y, pz, cx, lerp(.80, .92, u), cz, lerp(a.f, b.f, u), .10 * Math.sin(u * PI)); cp.y += oy * w; cp.x += ox * w; }
 
 // ---- hands
 let drag = null; const auto = { on: false };
@@ -142,33 +142,39 @@ function pilot(dt) { if (auto.on && st.mode === 'ride') { const i = Math.min(11,
 
 // ---- start, again
 function reset() { Object.assign(st, { T: -PRE, x: 0, tx: 0, vx: 0, cx: 0, got: 0, wish: 0, dot: 0, block: 0, shake: 0, kick: 0, hop: 0, flags: {}, fw: 0, fn: 0, in: 0, idle: 0, note: 0, moved: false, pitch: 0, roll: 0, run: 0, hits: 0 }); setClip = 0; road.hit.fill(-1); road.dotHit.array.fill(-1); road.dotHit.needsUpdate = true; road.blocks.forEach((b) => { b.hit = false; }); U.uLit.value.set(0, 0, 0, 0); U.uRide.value = U.uDim.value = U.uGnd.value = 1; U.uFogD.value = .0085; sign.visible = signM.visible = city.mirror.visible = false; R.group.visible = true; R.speak = 0; tr.reset(); }
-let going = false; async function go() { const again = st.mode === 'ride' && st.T > T_FINAL + 4; if (going || (st.mode !== 'home' && !again)) return; going = true; const sound = A.start(0); A.fx.tap(); await Promise.race([sound, new Promise((r) => setTimeout(r, 420))]); reset(); if (again) { post.u.uWhite.value = .8; R.play('idle', .01); $end(); } ui.nav.clear(); ui.nav.ready(); ui.phase('ride'); st.mode = 'ride'; slowly = 0; going = false; }
+let going = false; async function go() { const again = st.mode === 'ride' && st.T > T_FINAL + 4; if (going || (st.mode !== 'home' && !again)) return; going = true; const sound = A.start(0); A.fx.tap(); await Promise.race([sound, new Promise((r) => setTimeout(r, 420))]); reset(); if (again) { post.u.uWhite.value = .8; R.play('idle', .01); $end(); } ui.nav.clear(); ui.nav.ready(); ui.phase('ride'); st.mode = 'ride'; settle(); going = false; }
+A.late.f = () => { if (st.mode === 'ride' && !A.playing()) A.start(st.T + PRE); };
 const $end = () => { ui.$('end').hidden = ui.$('wish').hidden = true; }; ui.onsend.f = () => A.say('thanks');
 ui.$('start').onclick = () => { if (st.mode === 'fail') { location.reload(); return; } go(); }; ui.$('again').onclick = () => go(); ui.$('sound').onclick = () => { A.sound(!A.isOn()); ui.soundIcon(A.isOn()); };
 
 // ---- every frame
-let last = 0, slowly = 0, avg = 16, seen = 0, raf = 0, half = false, odd = false, fast = 16;
+let last = 0, avg = 16, calm = 0, slow = 0, raf = 0, half = false, odd = false, fast = 16, limit = 19.8, from30 = -1, seen = 0;
+const settle = () => { calm = slow = seen = 0; };
 function watch(ms) {
-  if (ms > 90) return; avg += (ms - avg) * .06; if (++seen < 40) return; if (!half) fast = Math.min(fast, avg);
+  if (ms > 400) return; avg += (Math.min(ms, 120) - avg) * Math.max(.07, 1 / ++seen); calm += ms; if (calm < 650) return; if (!half) fast = Math.min(fast, avg);
   // screens with 120 pictures a second: keep them only while the phone really holds them, else a steady 60
-  if (!half && fast < 10 && avg > 10.6) { if (++slowly > 12) { half = true; slowly = 0; seen = 0; avg = 16; } return; }
-  if (avg > (level < 5 ? 19.8 : 24)) { slowly++; if (slowly > (st.mode === 'ride' ? 26 : 14) && level < LEVELS.length - 1) { level += avg > 32 && level < 4 ? 2 : 1; size(); slowly = 0; seen = 0; avg = 16; } } else slowly = Math.max(0, slowly - 1);
+  if (!half && fast < 10 && avg > 10.6) { slow += ms; if (slow > 250) { half = true; settle(); } return; }
+  if (avg < Math.max(limit, level < 5 ? 0 : 24)) { slow = Math.max(0, slow - ms); return; }
+  slow += ms; if (slow < (st.mode === 'ride' ? 420 : 260) || level >= LEVELS.length - 1) return;
+  // an iPhone in low power mode shows 30 pictures a second whatever we draw, then a softer picture would not help
+  if (IOS && avg > 32.2 && avg < 34.6) { if (from30 < 0) from30 = level; else if (level >= from30 + 3) { level = from30; limit = 40; size(); settle(); return; } } else from30 = -1;
+  level = Math.min(LEVELS.length - 1, level + (avg > 44 ? 3 : avg > 36 ? 2 : 1)); size(); settle();
 }
 function frame(now) { raf = requestAnimationFrame(frame); if (half && (odd = !odd)) return; const ms = last ? now - last : 16; last = now; const dt = Math.min(.05, ms / 1000); watch(ms); pilot(dt); let d = dt; while (d > 1e-5) { const h = Math.min(d, 1 / 45); step(h); d -= h; } post.render(scene, cam); }
 canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); cancelAnimationFrame(raf); raf = 0; A.stop(.2); st.mode = 'fail'; ui.phase('home'); ui.fail('The picture stopped. Tap to load the ride again.'); });
-document.addEventListener('visibilitychange', () => { if (document.hidden) { cancelAnimationFrame(raf); raf = 0; A.pause(true); } else if (!raf && st.mode !== 'load' && st.mode !== 'fail' && !dbg) { last = 0; seen = 0; A.pause(false); raf = requestAnimationFrame(frame); } });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { cancelAnimationFrame(raf); raf = 0; A.pause(true); } else if (!raf && st.mode !== 'load' && st.mode !== 'fail') { last = 0; settle(); A.pause(false); raf = requestAnimationFrame(frame); } });
 addEventListener('resize', () => { if (post) size(); });
 
 async function boot() {
   try { gl = new WebGLRenderer({ canvas, antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'high-performance' }); } catch { st.mode = 'fail'; ui.fail('This phone cannot show 3D in the browser. Please try Chrome or Safari.'); return; }
   gl.outputColorSpace = LinearSRGBColorSpace; gl.info.autoReset = !dbg; post = new Post(gl); ui.progress(.05); const sound = A.decode();
   const font = document.fonts ? document.fonts.load('700 60px Outfit').then(() => document.fonts.load('800 60px Outfit')).catch(() => {}) : null;
-  try { R = await loadRider('assets/bose.glb', (a, b) => ui.progress(.05 + .62 * clamp(a / (b || 2514000)))); } catch (e) { st.mode = 'fail'; ui.fail('The ride did not load. Check your connection and try again.'); console.error(e); return; }
+  try { R = await loadRider('assets/bose.glb', (a, b) => ui.progress(.05 + .62 * clamp(a / (b || 2666444)))); } catch (e) { st.mode = 'fail'; ui.fail('The ride did not load. Check your connection and try again.'); console.error(e); return; }
   await font; ui.progress(.7); await tick(); city = buildCity({ points }); scene.add(city.sky, city.ground, city.water, city.mirror, city.city, city.points); ui.progress(.8); await tick();
   road = buildRoad(atlas('Outfit')); sign = buildSign(); signM = buildSign(); signM.un.uK.value = .30; bs = bursts(); rg = rings(6); sl = streaks(); tr = trail(); fw = fireworks(points); wx = weather(points); gps = here(); gps.position.set(PE.x, .4, PE.z); gps.scale.setScalar(46); scene.add(road, sign, signM, bs, rg, tr, fw, wx, gps, R.group); cam.add(sl); scene.add(cam); lights = studio(scene); R.play('idle', .01); size(true); ui.progress(.88); await tick();
   // everything is prepared once before the start, so nothing has to be prepared during the ride
   const all = []; scene.traverse((o) => { if (!o.visible) { all.push(o); o.visible = true; } }); step(.016); all.forEach((o) => { o.visible = true; }); try { gl.setRenderTarget(post.main); await gl.compileAsync(scene, cam); } catch { /* drawn below */ } post.render(scene, cam); all.forEach((o) => { o.visible = false; }); reset(); st.mode = 'home'; step(.016); post.render(scene, cam); ui.progress(.96); await Promise.race([sound, new Promise((r) => setTimeout(r, 2500))]); ui.progress(1); ui.phase('home'); ui.ready();
-  if (dbg) { window.__ride = { st, U, cam, scene, gl, post, R, city, road, cp, sign, auto, step, size: (l) => { level = l; size(true); }, draw: () => post.render(scene, cam), go: () => { reset(); ui.nav.clear(); ui.nav.ready(); ui.phase('ride'); st.mode = 'ride'; }, to(t, h = 1 / 30) { while (st.T < t) { const d = Math.min(h, t - st.T + 1e-4); pilot(d); step(d); } }, info: () => ({ calls: gl.info.render.calls, tris: gl.info.render.triangles, pts: gl.info.render.points }) }; auto.on = true; return; }
+  if (dbg) { window.__ride = { st, U, cam, scene, gl, post, R, city, road, cp, sign, auto, step, size: (l) => { level = l; size(true); }, draw: () => post.render(scene, cam), go: () => { reset(); ui.nav.clear(); ui.nav.ready(); ui.phase('ride'); st.mode = 'ride'; }, to(t, h = 1 / 30) { while (st.T < t) { const d = Math.min(h, t - st.T + 1e-4); pilot(d); step(d); } }, info: () => ({ calls: gl.info.render.calls, tris: gl.info.render.triangles, pts: gl.info.render.points }) }; auto.on = true; window.__ride.clock = A.clock; window.__ride.level = () => [level, half, +avg.toFixed(1)]; if (!/[?&]live/.test(location.search)) return; }
   last = 0; raf = requestAnimationFrame(frame);
 }
 const tick = () => new Promise((r) => setTimeout(r, 0));

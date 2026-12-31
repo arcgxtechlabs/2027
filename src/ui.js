@@ -57,5 +57,7 @@ const fill = () => { const p = pack(); $('wa').href = 'https://wa.me/?text=' + e
 $('wa').onclick = () => { if (onsend.f) onsend.f(); };
 $('copy').onclick = async () => { const p = pack(); try { await navigator.clipboard.writeText(p.link); $('copy').textContent = 'Copied'; } catch { const t = document.createElement('textarea'); t.value = p.link; sheet.append(t); t.select(); $('copy').textContent = document.execCommand('copy') ? 'Copied' : 'Copy failed'; t.remove(); } };
 $('more').onclick = () => { const p = pack(); navigator.share({ title: 'A New Year ride for you', text: p.text, url: p.link }).catch(() => {}); };
+// the sheet stays above the keyboard
+const vv = window.visualViewport; if (vv) { const lift = () => { if (!sheet.open) return; sheet.style.bottom = Math.max(0, innerHeight - vv.height - vv.offsetTop) + 'px'; sheet.style.maxHeight = vv.height + 'px'; }; vv.addEventListener('resize', lift); vv.addEventListener('scroll', lift); sheet.addEventListener('close', () => { sheet.style.bottom = sheet.style.maxHeight = ''; }); }
 sheet.addEventListener('click', (e) => { if (e.target === sheet) sheet.close(); }); for (const n of ['pointerdown', 'pointermove', 'pointerup']) sheet.addEventListener(n, (e) => e.stopPropagation());
 export const still = () => matchMedia('(prefers-reduced-motion:reduce)').matches;

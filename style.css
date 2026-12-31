@@ -74,7 +74,7 @@ h1{font-weight:700;font-size:58px;line-height:.95;letter-spacing:-.045em}
 .ghost:active{transform:scale(.96);background:#a7f0ff2e}
 
 dialog.glass{background:#072031}
-dialog{position:fixed;inset:auto 0 0;margin:0 auto;width:min(100vw,62vh);width:min(100vw,62dvh);max-width:none;border-radius:30px 30px 0 0;color:var(--ink);background:#072031;padding:18px 18px calc(22px + env(safe-area-inset-bottom));border-width:1px 0 0;overscroll-behavior:contain}
+dialog{position:fixed;inset:auto 0 0;margin:0 auto;width:min(100vw,62vh);width:min(100vw,62dvh);max-width:none;border-radius:30px 30px 0 0;color:var(--ink);background:#072031;padding:18px 18px calc(22px + env(safe-area-inset-bottom));border-width:1px 0 0;overscroll-behavior:contain;overflow-y:auto}
 dialog[open]{display:grid;gap:13px;animation:up .45s cubic-bezier(.2,.9,.25,1)}
 dialog::backdrop{background:#01080ea6}
 dialog form{display:flex;align-items:center;justify-content:space-between}
@@ -87,4 +87,6 @@ input::placeholder{color:#6d93a3}
 input:focus{outline:0;border-color:var(--cyan);box-shadow:0 0 0 3px #12c2e040}
 @media(max-width:371px){.nav b{font-size:18px}.nav small{font-size:13px}#bars{gap:2px}#bars i{width:4px}#top{gap:10px;padding:0 13px 0 10px}}
 @media(max-height:670px){h1{font-size:46px}#home{padding:14px 18px 16px}#wish{top:27.5%}#wishB{font-size:15.5px;margin-top:6px}#wishC{font-size:14.5px;margin-top:3px}#end{gap:7px;padding:9px}.cta{min-height:50px;font-size:18px}.ghost{min-height:44px}}
+#turn{display:none}
+@media(orientation:landscape) and (max-height:500px) and (pointer:coarse){#turn{position:fixed;inset:0;z-index:9;display:grid;place-content:center;justify-items:center;gap:10px;background:#03121ef5;font-size:20px;font-weight:600;text-align:center}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;transition-duration:.01s!important}}
